@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Total Comp Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0e11;
+    --surface: #15171c;
+    --surface2: #1c1f26;
+    --border: #2a2d36;
+    --accent: #c8f060;
+    --accent2: #60d4f0;
+    --text: #f0f0ee;
+    --muted: #6b7280;
+    --red: #f06060;
+    --green: #60f0a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-bottom: 3px;
+  }
+
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 0;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 720px) {
+    .columns { grid-template-columns: 1fr; }
+    header { padding: 20px 16px 16px; }
+    .main { padding: 20px 12px 0; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .card-dot.blue { background: var(--accent2); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    cursor: text;
+    min-width: 0;
+  }
+
+  .card-total {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .card-body { padding: 14px 18px; }
+
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 0.63rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .field-row:focus-within { border-color: var(--accent); }
+
+  .field-row .prefix {
+    padding: 0 10px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .field-row input[type="number"] {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0 10px;
+    height: 36px;
+    width: 100%;
+    min-width: 0;
+  }
+  .field-row input::placeholder { color: #3a3d48; }
+
+  .field-row .suffix {
+    padding: 0 10px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    border-left: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .inline-select {
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border);
+    outline: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    padding: 0 28px 0 10px;
+    height: 36px;
+    cursor: pointer;
+    flex-shrink: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+
+  select.standalone {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    padding: 0 28px 0 10px;
+    height: 36px;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: border-color 0.15s;
+  }
+  select.standalone:focus { border-color: var(--accent); }
+
+  .section-label {
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin: 18px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+  .section-label.blue { color: var(--accent2); }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-label { font-size: 0.82rem; color: var(--text); font-weight: 500; }
+  .toggle-sub { font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
+
+  .toggle-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; margin-left: 12px; }
+
+  .toggle-value {
+    font-size: 0.78rem;
+    color: var(--muted);
+    min-width: 64px;
+    text-align: right;
+    font-weight: 500;
+  }
+
+  .toggle {
+    position: relative;
+    width: 34px; height: 18px;
+    flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    background: var(--muted);
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: all 0.2s;
+  }
+  .toggle input:checked + .toggle-track { background: var(--accent); }
+  .toggle input:checked + .toggle-track::after { left: 19px; background: #0d0e11; }
+
+  .benefit-input {
+    display: none;
+    margin: 8px 0 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .benefit-input .field { margin-bottom: 8px; }
+  .benefit-input .field:last-child { margin-bottom: 0; }
+
+  .note {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* Comparison table */
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .compare-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .compare-table th {
+    padding: 9px 16px;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    color: var(--muted);
+  }
+  .compare-table th:nth-child(2) { color: var(--accent); }
+  .compare-table th:nth-child(3) { color: var(--accent2); }
+
+  .compare-table td {
+    padding: 9px 16px;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child { color: var(--muted); font-size: 0.78rem; white-space: normal; }
+
+  .total-row td {
+    background: var(--surface2);
+    font-weight: 700;
+    font-size: 0.88rem !important;
+    border-top: 1px solid var(--border);
+  }
+  .total-row td:nth-child(2) { color: var(--accent) !important; }
+  .total-row td:nth-child(3) { color: var(--accent2) !important; }
+
+  .pos { color: var(--green) !important; }
+  .neg { color: var(--red) !important; }
+  .neu { color: var(--muted) !important; }
+
+  .winner-banner {
+    padding: 14px 20px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.63rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .badge-a { background: rgba(200,240,96,0.15); color: var(--accent); }
+  .badge-b { background: rgba(96,212,240,0.15); color: var(--accent2); }
+
+  .hint-box {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .hint-box strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">total<span>comp</span></div>
+  <div class="subtitle">UK Package Calculator</div>
+</header>
+
+<div class="main">
+  <div class="columns">
+
+    <!-- ══ COMPANY A ══ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-dot"></div>
+        <input class="card-title" id="nameA" value="Current Company" oninput="calc()">
+        <div class="card-total" id="totalA">£0</div>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Core Pay</div>
+
+        <div class="field">
+          <label>Base Salary</label>
+          <div class="field-row">
+            <span class="prefix">£</span>
+            <input type="number" id="a_base" placeholder="0" oninput="calc()">
+            <span class="suffix">/ year</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Yearly Bonus</label>
+          <div class="field-row">
+            <input type="number" id="a_bonus_val" placeholder="0" oninput="calc()">
+            <select class="inline-select" id="a_bonus_mode" onchange="calc()">
+              <option value="fixed">£ fixed</option>
+              <option value="pct">% of base</option>
+            </select>
+          </div>
+          <div id="a_bonus_preview" class="note" style="display:none"></div>
+        </div>
+
+        <div class="field">
+          <label>Bonus reliability</label>
+          <select class="standalone" id="a_bonus_pct" onchange="calc()">
+            <option value="1">Guaranteed / contractual</option>
+            <option value="0.9">Very likely (90%)</option>
+            <option value="0.75" selected>Usually paid (75%)</option>
+            <option value="0.5">Variable / discretionary (50%)</option>
+            <option value="0.25">Rarely paid (25%)</option>
+          </select>
+        </div>
+
+        <div class="section-label">Benefits</div>
+
+        <div class="toggle-row" onclick="toggle('a_holiday')">
+          <div><div class="toggle-label">Holiday Allowance</div><div class="toggle-sub">Days per year</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_holiday_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_holiday" onchange="showBenefit('a_holiday');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_holiday_input">
+          <div class="two-col">
+            <div class="field">
+              <label>Days / year</label>
+              <div class="field-row"><input type="number" id="a_holiday_days" placeholder="25" oninput="calc()"><span class="suffix">days</span></div>
+            </div>
+            <div class="field">
+              <label>Bank hols?</label>
+              <select class="standalone" id="a_holiday_bh" onchange="calc()">
+                <option value="yes">Inc. bank hols</option>
+                <option value="no">+ 8 bank hols</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">Statutory minimum is 28 days total (incl. 8 bank holidays).</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_food')">
+          <div><div class="toggle-label">Food / Meal Allowance</div><div class="toggle-sub">Taxable benefit</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_food_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_food" onchange="showBenefit('a_food');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_food_input">
+          <div class="two-col">
+            <div class="field">
+              <label>Amount</label>
+              <div class="field-row"><span class="prefix">£</span><input type="number" id="a_food_amt" placeholder="0" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <label>Period</label>
+              <select class="standalone" id="a_food_period" onchange="calc()">
+                <option value="12">Per month</option>
+                <option value="1">Per year</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_health')">
+          <div><div class="toggle-label">Private Health Insurance</div><div class="toggle-sub">Employer-paid premium</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_health_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_health" onchange="showBenefit('a_health');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_health_input">
+          <div class="field">
+            <label>Annual cost</label>
+            <div class="field-row"><span class="prefix">£</span><input type="number" id="a_health_amt" placeholder="600" oninput="calc()"><span class="suffix">/ year</span></div>
+          </div>
+          <p class="note">Typical: £400–£1,200/yr. Check your benefits portal.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_life')">
+          <div><div class="toggle-label">Life Insurance</div><div class="toggle-sub">e.g. 4× salary cover</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_life_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_life" onchange="showBenefit('a_life');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_life_input">
+          <div class="field">
+            <label>Annual premium value</label>
+            <div class="field-row"><span class="prefix">£</span><input type="number" id="a_life_amt" placeholder="200" oninput="calc()"><span class="suffix">/ year</span></div>
+          </div>
+          <p class="note">Guide: 4× £60k salary ≈ £240/yr premium.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_car')">
+          <div><div class="toggle-label">Electric Car Scheme</div><div class="toggle-sub">Salary sacrifice net saving</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_car_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_car" onchange="showBenefit('a_car');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_car_input">
+          <div class="two-col">
+            <div class="field">
+              <label>Net saving</label>
+              <div class="field-row"><span class="prefix">£</span><input type="number" id="a_car_amt" placeholder="0" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <label>Period</label>
+              <select class="standalone" id="a_car_period" onchange="calc()">
+                <option value="12">Per month</option>
+                <option value="1">Per year</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">Net saving vs buying same car outright (NI + tax exemption on BiK). Typically £1,500–£4,000/yr.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_gym')">
+          <div><div class="toggle-label">Gym / Flex Benefits</div><div class="toggle-sub">Annual allowance</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_gym_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_gym" onchange="showBenefit('a_gym');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_gym_input">
+          <div class="field-row"><span class="prefix">£</span><input type="number" id="a_gym_amt" placeholder="0" oninput="calc()"><span class="suffix">/ year</span></div>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_dental')">
+          <div><div class="toggle-label">Dental Insurance</div><div class="toggle-sub">Employer-paid premium</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_dental_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_dental" onchange="showBenefit('a_dental');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_dental_input">
+          <div class="field-row"><span class="prefix">£</span><input type="number" id="a_dental_amt" placeholder="0" oninput="calc()"><span class="suffix">/ year</span></div>
+          <p class="note">Typical: £80–£250/yr.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_pension')">
+          <div><div class="toggle-label">Employer Pension</div><div class="toggle-sub">% of salary employer contributes</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_pension_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_pension" onchange="showBenefit('a_pension');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_pension_input">
+          <div class="field-row"><input type="number" id="a_pension_pct" placeholder="5" oninput="calc()" min="0" max="100"><span class="suffix">% of base</span></div>
+          <p class="note">Legal minimum 3%. Many tech companies pay 5–10%.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('a_other')">
+          <div><div class="toggle-label">Other Benefits</div><div class="toggle-sub">Training, stock, travel, etc.</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="a_other_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="a_other" onchange="showBenefit('a_other');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="a_other_input">
+          <div class="field-row"><span class="prefix">£</span><input type="number" id="a_other_amt" placeholder="0" oninput="calc()"><span class="suffix">/ year</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ COMPANY B ══ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-dot blue"></div>
+        <input class="card-title" id="nameB" value="New Company" oninput="calc()">
+        <div class="card-total" id="totalB" style="color:var(--accent2)">£0</div>
+      </div>
+      <div class="card-body">
+        <div class="section-label blue">Core Pay</div>
+
+        <div class="field">
+          <label>Base Salary</label>
+          <div class="field-row">
+            <span class="prefix">£</span>
+            <input type="number" id="b_base" placeholder="0" oninput="calc()">
+            <span class="suffix">/ year</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Yearly Bonus</label>
+          <div class="field-row">
+            <input type="number" id="b_bonus_val" placeholder="0" oninput="calc()">
+            <select class="inline-select" id="b_bonus_mode" onchange="calc()">
+              <option value="fixed">£ fixed</option>
+              <option value="pct">% of base</option>
+            </select>
+          </div>
+          <div id="b_bonus_preview" class="note" style="display:none"></div>
+        </div>
+
+        <div class="field">
+          <label>Bonus reliability</label>
+          <select class="standalone" id="b_bonus_pct" onchange="calc()">
+            <option value="1">Guaranteed / contractual</option>
+            <option value="0.9">Very likely (90%)</option>
+            <option value="0.75" selected>Usually paid (75%)</option>
+            <option value="0.5">Variable / discretionary (50%)</option>
+            <option value="0.25">Rarely paid (25%)</option>
+          </select>
+        </div>
+
+        <div class="section-label blue">Benefits</div>
+
+        <div class="toggle-row" onclick="toggle('b_holiday')">
+          <div><div class="toggle-label">Holiday Allowance</div><div class="toggle-sub">Days per year</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_holiday_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_holiday" onchange="showBenefit('b_holiday');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_holiday_input">
+          <div class="two-col">
+            <div class="field">
+              <label>Days / year</label>
+              <div class="field-row"><input type="number" id="b_holiday_days" placeholder="25" oninput="calc()"><span class="suffix">days</span></div>
+            </div>
+            <div class="field">
+              <label>Bank hols?</label>
+              <select class="standalone" id="b_holiday_bh" onchange="calc()">
+                <option value="yes">Inc. bank hols</option>
+                <option value="no">+ 8 bank hols</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">Statutory minimum is 28 days total (incl. 8 bank holidays).</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_food')">
+          <div><div class="toggle-label">Food / Meal Allowance</div><div class="toggle-sub">Taxable benefit</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_food_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_food" onchange="showBenefit('b_food');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_food_input">
+          <div class="two-col">
+            <div class="field">
+              <label>Amount</label>
+              <div class="field-row"><span class="prefix">£</span><input type="number" id="b_food_amt" placeholder="0" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <label>Period</label>
+              <select class="standalone" id="b_food_period" onchange="calc()">
+                <option value="12">Per month</option>
+                <option value="1">Per year</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_health')">
+          <div><div class="toggle-label">Private Health Insurance</div><div class="toggle-sub">Employer-paid premium</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_health_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_health" onchange="showBenefit('b_health');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_health_input">
+          <div class="field">
+            <label>Annual cost</label>
+            <div class="field-row"><span class="prefix">£</span><input type="number" id="b_health_amt" placeholder="600" oninput="calc()"><span class="suffix">/ year</span></div>
+          </div>
+          <p class="note">Typical: £400–£1,200/yr. Check your benefits portal.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_life')">
+          <div><div class="toggle-label">Life Insurance</div><div class="toggle-sub">e.g. 4× salary cover</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_life_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_life" onchange="showBenefit('b_life');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_life_input">
+          <div class="field">
+            <label>Annual premium value</label>
+            <div class="field-row"><span class="prefix">£</span><input type="number" id="b_life_amt" placeholder="200" oninput="calc()"><span class="suffix">/ year</span></div>
+          </div>
+          <p class="note">Guide: 4× £60k salary ≈ £240/yr premium.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_car')">
+          <div><div class="toggle-label">Electric Car Scheme</div><div class="toggle-sub">Salary sacrifice net saving</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_car_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_car" onchange="showBenefit('b_car');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_car_input">
+          <div class="two-col">
+            <div class="field">
+              <label>Net saving</label>
+              <div class="field-row"><span class="prefix">£</span><input type="number" id="b_car_amt" placeholder="0" oninput="calc()"></div>
+            </div>
+            <div class="field">
+              <label>Period</label>
+              <select class="standalone" id="b_car_period" onchange="calc()">
+                <option value="12">Per month</option>
+                <option value="1">Per year</option>
+              </select>
+            </div>
+          </div>
+          <p class="note">Net saving vs buying same car outright (NI + tax exemption on BiK). Typically £1,500–£4,000/yr.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_gym')">
+          <div><div class="toggle-label">Gym / Flex Benefits</div><div class="toggle-sub">Annual allowance</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_gym_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_gym" onchange="showBenefit('b_gym');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_gym_input">
+          <div class="field-row"><span class="prefix">£</span><input type="number" id="b_gym_amt" placeholder="0" oninput="calc()"><span class="suffix">/ year</span></div>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_dental')">
+          <div><div class="toggle-label">Dental Insurance</div><div class="toggle-sub">Employer-paid premium</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_dental_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_dental" onchange="showBenefit('b_dental');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_dental_input">
+          <div class="field-row"><span class="prefix">£</span><input type="number" id="b_dental_amt" placeholder="0" oninput="calc()"><span class="suffix">/ year</span></div>
+          <p class="note">Typical: £80–£250/yr.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_pension')">
+          <div><div class="toggle-label">Employer Pension</div><div class="toggle-sub">% of salary employer contributes</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_pension_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_pension" onchange="showBenefit('b_pension');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_pension_input">
+          <div class="field-row"><input type="number" id="b_pension_pct" placeholder="5" oninput="calc()" min="0" max="100"><span class="suffix">% of base</span></div>
+          <p class="note">Legal minimum 3%. Many tech companies pay 5–10%.</p>
+        </div>
+
+        <div class="toggle-row" onclick="toggle('b_other')">
+          <div><div class="toggle-label">Other Benefits</div><div class="toggle-sub">Training, stock, travel, etc.</div></div>
+          <div class="toggle-right">
+            <div class="toggle-value" id="b_other_val">—</div>
+            <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b_other" onchange="showBenefit('b_other');calc()"><span class="toggle-track"></span></label>
+          </div>
+        </div>
+        <div class="benefit-input" id="b_other_input">
+          <div class="field-row"><span class="prefix">£</span><input type="number" id="b_other_amt" placeholder="0" oninput="calc()"><span class="suffix">/ year</span></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /columns -->
+
+  <!-- Comparison Table -->
+  <div class="compare-card">
+    <div class="compare-header">Side-by-side breakdown</div>
+    <div style="overflow-x:auto;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:36%">Component</th>
+            <th style="width:20%" id="headA">Company A</th>
+            <th style="width:20%" id="headB">Company B</th>
+            <th style="width:24%">Difference</th>
+          </tr>
+        </thead>
+        <tbody id="compareBody"></tbody>
+      </table>
+    </div>
+    <div class="winner-banner" id="winnerBanner">Fill in both packages above to compare.</div>
+  </div>
+
+  <div class="hint-box">
+    <strong>💡 Tips</strong> — Benefits valued at replacement cost. Bonus weighted by reliability. EV saving = NI + tax exemption on BiK vs buying outright. Holiday shown in days only (not £). Pension calculated on base salary.
+  </div>
+
+</div>
+
+<script>
+  const moneyBenefits = ['food','health','life','car','gym','dental','pension','other'];
+  const labels = {
+    holiday:'Holiday', food:'Food Allowance', health:'Private Health',
+    life:'Life Insurance', car:'EV Car Scheme', gym:'Gym / Flex',
+    dental:'Dental', pension:'Employer Pension', other:'Other Benefits'
+  };
+
+  function toggle(id) {
+    const cb = document.getElementById(id);
+    cb.checked = !cb.checked;
+    showBenefit(id);
+    calc();
+  }
+
+  function showBenefit(id) {
+    const cb = document.getElementById(id);
+    const box = document.getElementById(id + '_input');
+    if (box) box.style.display = cb.checked ? 'block' : 'none';
+  }
+
+  function fmt(n) {
+    if (!n || isNaN(n)) return '—';
+    return '£' + Math.round(n).toLocaleString('en-GB');
+  }
+
+  function getBonusValue(p) {
+    const base = parseFloat(document.getElementById(p+'_base').value) || 0;
+    const mode = document.getElementById(p+'_bonus_mode').value;
+    const raw  = parseFloat(document.getElementById(p+'_bonus_val').value) || 0;
+    const rel  = parseFloat(document.getElementById(p+'_bonus_pct').value) || 0.75;
+    const gross = mode === 'pct' ? base * (raw / 100) : raw;
+    const preview = document.getElementById(p+'_bonus_preview');
+    if (mode === 'pct' && raw > 0 && base > 0) {
+      preview.style.display = 'block';
+      preview.textContent = raw + '% of £' + base.toLocaleString('en-GB') + ' = £' + Math.round(gross).toLocaleString('en-GB') + ' gross bonus';
+    } else {
+      preview.style.display = 'none';
+    }
+    return gross * rel;
+  }
+
+  function getHoliday(p) {
+    const cb = document.getElementById(p+'_holiday');
+    if (!cb || !cb.checked) return null;
+    const days = parseFloat(document.getElementById(p+'_holiday_days').value) || 0;
+    const bh   = document.getElementById(p+'_holiday_bh').value;
+    const total = bh === 'no' ? days + 8 : days;
+    return { days, bh, total };
+  }
+
+  function getVal(p) {
+    const base  = parseFloat(document.getElementById(p+'_base').value) || 0;
+    const bonus = getBonusValue(p);
+    let benefitsTotal = 0;
+    const breakdown = {};
+
+    moneyBenefits.forEach(b => {
+      const cb = document.getElementById(p+'_'+b);
+      if (!cb || !cb.checked) { breakdown[b] = 0; return; }
+      let val = 0;
+      if (b === 'pension') {
+        const pct = parseFloat(document.getElementById(p+'_pension_pct').value) || 0;
+        val = base * (pct / 100);
+      } else if (b === 'food') {
+        const amt    = parseFloat(document.getElementById(p+'_food_amt').value) || 0;
+        const period = parseFloat(document.getElementById(p+'_food_period').value) || 1;
+        val = amt * period;
+      } else if (b === 'car') {
+        const amt    = parseFloat(document.getElementById(p+'_car_amt').value) || 0;
+        const period = parseFloat(document.getElementById(p+'_car_period').value) || 1;
+        val = amt * period;
+      } else {
+        val = parseFloat(document.getElementById(p+'_'+b+'_amt').value) || 0;
+      }
+      breakdown[b] = val;
+      benefitsTotal += val;
+    });
+
+    return { base, bonus, benefitsTotal, total: base + bonus + benefitsTotal, breakdown };
+  }
+
+  function calc() {
+    const a  = getVal('a');
+    const b  = getVal('b');
+    const ah = getHoliday('a');
+    const bh = getHoliday('b');
+
+    document.getElementById('totalA').textContent = a.total ? fmt(a.total) : '£0';
+    document.getElementById('totalB').textContent = b.total ? fmt(b.total) : '£0';
+
+    moneyBenefits.forEach(ben => {
+      document.getElementById('a_'+ben+'_val').textContent = a.breakdown[ben] ? fmt(a.breakdown[ben]) : '—';
+      document.getElementById('b_'+ben+'_val').textContent = b.breakdown[ben] ? fmt(b.breakdown[ben]) : '—';
+    });
+    document.getElementById('a_holiday_val').textContent = ah ? ah.total + ' days' : '—';
+    document.getElementById('b_holiday_val').textContent = bh ? bh.total + ' days' : '—';
+
+    const na = document.getElementById('nameA').value || 'Company A';
+    const nb = document.getElementById('nameB').value || 'Company B';
+    document.getElementById('headA').textContent = na;
+    document.getElementById('headB').textContent = nb;
+
+    // Build table rows
+    let html = '';
+
+    function moneyRow(name, av, bv) {
+      const diff = bv - av;
+      const dStr = diff === 0 ? '—' : (diff > 0 ? '+' : '−') + '£' + Math.round(Math.abs(diff)).toLocaleString('en-GB');
+      const cls  = diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'neu';
+      return `<tr><td>${name}</td><td>${fmt(av)}</td><td>${fmt(bv)}</td><td class="${cls}">${dStr}</td></tr>`;
+    }
+
+    html += moneyRow('Base Salary', a.base, b.base);
+    html += moneyRow('Bonus (weighted)', a.bonus, b.bonus);
+
+    if (ah || bh) {
+      const aDays = ah ? ah.total : null;
+      const bDays = bh ? bh.total : null;
+      const diff  = (aDays !== null && bDays !== null) ? bDays - aDays : null;
+      const dStr  = diff !== null ? (diff >= 0 ? '+' : '') + diff + ' days' : '—';
+      const cls   = diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'neu';
+      html += `<tr>
+        <td>Holiday Allowance</td>
+        <td>${aDays !== null ? aDays + ' days' : '—'}</td>
+        <td>${bDays !== null ? bDays + ' days' : '—'}</td>
+        <td class="${cls}">${dStr}</td>
+      </tr>`;
+    }
+
+    moneyBenefits.forEach(ben => {
+      const av = a.breakdown[ben] || 0;
+      const bv = b.breakdown[ben] || 0;
+      if (av || bv) html += moneyRow(labels[ben], av, bv);
+    });
+
+    // Total
+    const td   = b.total - a.total;
+    const tdStr = td === 0 ? '—' : (td > 0 ? '+' : '−') + '£' + Math.round(Math.abs(td)).toLocaleString('en-GB');
+    const tdCls = td > 0 ? 'pos' : td < 0 ? 'neg' : 'neu';
+    html += `<tr class="total-row">
+      <td>Total Package</td>
+      <td>${a.total ? fmt(a.total) : '—'}</td>
+      <td>${b.total ? fmt(b.total) : '—'}</td>
+      <td class="${tdCls}">${tdStr}</td>
+    </tr>`;
+
+    document.getElementById('compareBody').innerHTML = html;
+
+    // Winner banner
+    const banner = document.getElementById('winnerBanner');
+    if (!a.base && !b.base) {
+      banner.innerHTML = 'Fill in both packages above to compare.';
+    } else if (td === 0) {
+      banner.innerHTML = 'Both packages are equal in total monetary value.';
+    } else {
+      const winner = td > 0 ? nb : na;
+      const badge  = td > 0 ? 'badge-b' : 'badge-a';
+      const absDiff = '£' + Math.round(Math.abs(td)).toLocaleString('en-GB');
+      const pct    = a.total ? (Math.abs(td) / a.total * 100).toFixed(1) : null;
+      banner.innerHTML = `<span class="badge ${badge}">${winner}</span> pays more &mdash; <strong>${absDiff}/yr</strong> higher total package${pct ? ` <span style="color:var(--muted);font-weight:400">(${pct}% more)</span>` : ''}`;
+    }
+  }
+
+  calc();
+</script>
+</body>
+</html>
